@@ -1,0 +1,49 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: kenjo
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/kenjo
+    username: kenjo
+    password: kenjo
+
+  jpa:
+    # Схему держит Flyway. Hibernate только проверяет, что сущности ей соответствуют.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+kenjo:
+  # Местный пояс клуба — определяет, когда включаются ночные тарифы.
+  club-zone: Asia/Almaty
+  admin:
+    # ТОЛЬКО для локальной разработки. Перед любым нелокальным запуском задать
+    # через KENJO_ADMIN_USERNAME / KENJO_ADMIN_PASSWORD.
+    username: ${KENJO_ADMIN_USERNAME:admin}
+    password: ${KENJO_ADMIN_PASSWORD:admin}
+  auth:
+    # HS256 требует ключ не короче 256 бит. Дефолт — только для локалки,
+    # в любом другом окружении задать KENJO_JWT_SECRET.
+    jwt-secret: ${KENJO_JWT_SECRET:dev-only-insecure-secret-change-me-32b}
+    token-ttl: 12h
+  # Интервалы планировщиков — строго ISO-8601 (PT1M, PT30S, PT5M).
+  # У @Scheduled собственный парсер: он принимает либо число миллисекунд,
+  # либо Duration.parse. Привычные «60s» и «5m» здесь не работают —
+  # это формат релаксированного биндинга @ConfigurationProperties.
+  billing:
+    # Как часто планировщик списывает время активных сессий.
+    tick: PT1M
+  booking:
+    # Как часто помечаются просроченные брони.
+    expiry-scan: PT5M

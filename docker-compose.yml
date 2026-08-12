@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: kenjo-postgres
+    environment:
+      POSTGRES_DB: kenjo
+      POSTGRES_USER: kenjo
+      POSTGRES_PASSWORD: kenjo
+    ports:
+      - "5433:5432"
+    volumes:
+      - kenjo-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kenjo -d kenjo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  kenjo-pgdata:
